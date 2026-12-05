@@ -6,5 +6,7 @@ __pycache__/
 build/
 data/*
 !data/eia/
+!data/orlen/
+!data/fred/
 results/**/*.csv.gz
 cache/
