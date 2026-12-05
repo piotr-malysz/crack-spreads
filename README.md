@@ -33,11 +33,73 @@ The data are daily NYMEX futures for WTI, RBOB gasoline and heating oil/ULSD:
   no-change forecast (mean squared forecast error 2-30% higher). When the heating oil crack is wide, it is diesel
   that falls; crude does not move.
 
+## ORLEN's refining margin, nowcast from public prices
+
+ORLEN, the largest company in the WIG20, published a monthly model refining margin until December 2025. In 2026 it
+switched to a quarterly "CEE refining margin indicator" that also includes the crude differential and freight, so
+between publications investors have no official number. `crack orlen` estimates the next published value on the
+last day of the period from free daily EIA spot prices (via FRED): the last published value plus the change in
+monthly-average US Gulf Coast (or New York Harbor) gasoline and diesel cracks and Brent, with betas from an
+expanding regression on 2008-2025. European product prices are not free; US cracks stand in for them because the
+Atlantic basin trades the same barrels.
+
+- **The nowcast halves the error of waiting for the number.** Out of sample in 2014-2025, the quarterly RMSE is
+  1.6 USD/bbl against 4.3 for the last published quarter (Diebold-Mariano t = 1.7); monthly it is 1.7 against 3.4
+  (t = 2.6), and the direction of the change is right 81% of the time. In calm years (2014-2021) the gain is
+  smaller (quarterly RMSE 1.2 against 1.7, t = 3.0), in volatile ones (2022-2025) larger (2.2 against 7.0).
+- **ORLEN's formula changed in 2022.** A single level regression leaves a residual of -4.3 USD/bbl in 2021 and
+  +1.9 to +3.3 in 2023-2025, and from 2022 the workbook relabels the differential (no longer Brent/Urals) and
+  stops reporting the downstream margin. Working in changes
+  makes the nowcast robust to such breaks; a model in levels is not.
+- **The new CEE indicator, two checks so far.** With the old betas, the nowcast for Q3 2026 was 32.8 against a
+  published 35.9 (the last published quarter said 14.5). For Q2 it was 22.7 against 14.5: US cracks jumped in
+  Q2 2026 while the CEE indicator, which carries freight and the differential, barely moved.
+- **Q4 2026 nowcast: about 22 USD/bbl** (20 with New York Harbor cracks), down from 35.9 in Q3, on the 44
+  trading days to 1 December 2026. US diesel cracks fell from 85 to 75 USD/bbl and gasoline cracks collapsed.
+
+- **ORLEN's shares price the margin when ORLEN publishes it.** The nowcast surprise (nowcast minus the last
+  published value), known at the end of a month, predicts ORLEN's excess return over MSCI Poland in PLN over the
+  first six trading days of the next month, the window in which ORLEN published the monthly margin: +0.39% per
+  USD/bbl in 2011-2025 (Newey-West t = 5.6), and positive in every subperiod (t = 2.8 in 2011-2015, 4.1 in
+  2016-2021, 5.1 in 2022-2025). Over the rest of the month it adds nothing (t = 1.2). Over the whole next month the
+  effect is +0.55% per USD/bbl (t = 3.8), but in 2011-2015 a reversal later in the month cancelled it.
+- **It is not the oil-price effect.** Driesprong, Jacobsen and Maat (2008) find that oil price changes predict
+  stock returns; with the month-end change in Brent as a control the surprise keeps its size (t = 3.9) and Brent
+  adds nothing (t = -0.9). The lag sits in the publication window rather than spreading over weeks, as gradual
+  diffusion of commodity news (Hong and Stein 1999; Valcarcel, Vivian and Wohar 2017; Ho 2023) would suggest:
+  investors appear to wait for ORLEN's own number.
+- **A lead to follow, not a strategy.** Going long ORLEN and short the market for a month after a positive
+  surprise earned a Sharpe ratio of 0.52 after 20 bp per switch over 2011-2025, all of it from 2019 on (1.12; 0.01
+  in 2011-2018). Several specifications were looked at, ORLEN is part of the benchmark, and if the lag comes from
+  the monthly publication, it ends with the quarterly CEE indicator in 2026; whether a quarterly version exists
+  around ORLEN's results is the next test.
+- **Politics sits between the margin and the shareholder.** In 2022-2025 the same-month link between the margin
+  and the shares turned negative (t = -1.6). That fits the period: in November 2023 ORLEN fell 9.3% in a day on a
+  plan to make it fund the household energy price freeze ([Bloomberg](https://www.bnnbloomberg.ca/poland-s-top-refiner-orlen-plunges-on-new-windfall-tax-plan-1.2004895)),
+  and in 2026 the government capped fuel prices and proposed a 60% levy on excess revenue of oil companies for
+  March-December 2026 ([Reuters via Euronext](https://live.euronext.com/en/financial-news/poland-revive-windfall-tax-oil-firms-use-proceeds-fuel-price-relief)).
+  A high 2026 margin is therefore not the same as a high 2026 profit for shareholders. ORLEN's 2026 methodology
+  also lowered the margin levels it reports for earlier periods ([XTB](https://www.xtb.com/en/market-analysis/orlen-beats-expectations-with-its-best-quarter-since-2023)),
+  which is why the CEE nowcast chains from the last published CEE value instead of from the old series.
+
+![ORLEN refining margin, published values and nowcasts](results/orlen/orlen_nowcast.png)
+
+Data: ORLEN's public macro-data workbook ([3Q26 file](https://www.orlen.pl/content/dam/internet/orlen/pl/pl/relacje-inwestorskie/prezentacje/dane-makro/2026/3q26/Raport-pelny-dane-makro-3Q26.xlsx),
+extracted to `data/orlen/` with `orlen.extract_workbook`) and EIA spot prices from FRED (DCOILBRENTEU, DGASUSGULF,
+DDFUELUSGULF, DGASNYH, DDFUELNYH) in `data/fred/`, refreshed with `crack orlen-download`. ORLEN and MSCI Poland
+(EPOL, converted to PLN) prices come from Yahoo Finance and are not redistributed: `crack orlen-download --equity`
+saves them to the git-ignored `data/equity/`. Full tables are in
+`results/orlen/summary.md`. Limits: two quarters of the new indicator are not a test of it; the US-Europe basis and
+freight can diverge in a supply shock, as in Q2 2026; and the proxy says nothing about ORLEN's actual crude slate,
+hedges or inventory effects.
+
 ## What the literature says, and what is left open
 
 - **Cointegration of crude and products.** Asche, Gjølberg and Völker (2003) find the crude price weakly
   exogenous, with constant spreads in some but not all relationships. Ederington, Fernando, Hoelscher, Lee and Linn
-  (2019) review the evidence: most studies find causality running from crude to product prices.
+  (2019) review the evidence: most studies find causality running from crude to product prices. Población and
+  Serna (2016) cast doubt on the stationarity of the refining margin in NYMEX data and model it with a
+  non-stationary factor.
   Büyükşahin, Lee, Moser and Robe (2013) document the unheard-of discounts of WTI to Brent from the fall of
   2008 on.
 - **Seasonality and trading.** Girma and Paulson (1998) document seasonality in petroleum futures spreads and
@@ -309,6 +371,8 @@ Simon (1999) and Mitchell (2010) are the benchmarks to compare with.
 pip install -e .            # or pip install -r requirements-lock.txt for the tested versions
 crack download              # pinned roll-adjusted futures (EIA prices are in data/eia/)
 crack run                   # all tables and figures in about 10 seconds; results/*.csv and results/summary.md
+crack orlen                 # ORLEN refining margin nowcast; results/orlen/
+crack orlen-download        # refresh the FRED spot prices used by the nowcast (--equity: ORLEN shares from Yahoo)
 pytest
 ```
 
@@ -322,6 +386,7 @@ pytest
 | `strategy.py` | P&L, sizing, costs, z-score and seasonal rules, walk-forward choice |
 | `forecast.py` | Verleger forecasts, Pesaran-Timmermann, which leg adjusts |
 | `report.py` | tables, figures, summary |
+| `orlen.py` | ORLEN workbook extraction, FRED prices, change-based nowcast, accuracy tests, CEE indicator check |
 
 ## References
 
@@ -333,6 +398,8 @@ pytest
   spread, The Energy Journal 34(3), 129-152.
 - Clark T., West K. (2007), Approximately normal tests for equal predictive accuracy in nested models, Journal of
   Econometrics 138(1), 291-311.
+- Driesprong G., Jacobsen B., Maat B. (2008), Striking oil: another puzzle?, Journal of Financial Economics 89(2),
+  307-327.
 - Dunis C., Laws J., Evans B. (2006), Modelling and trading the gasoline crack spread: a non-linear story,
   Derivatives Use, Trading & Regulation 12, 126-145.
 - Ederington L. H., Fernando C. S., Hoelscher S. A., Lee T. K., Linn S. C. (2019), A review of the evidence on the
@@ -347,6 +414,11 @@ pytest
   Finance 17(1), 35-105.
 - Haigh M. S., Holt M. T. (2002), Crack spread hedging: accounting for time-varying volatility spillovers in the
   energy futures markets, Journal of Applied Econometrics 17(3), 269-289.
+- Ho S. W. (2023), Is there smart money? How information in the commodity futures market is priced into the cross
+  section of stock returns with delay, Journal of Financial and Quantitative Analysis, published online 31 January
+  2023.
+- Hong H., Stein J. C. (1999), A unified theory of underreaction, momentum trading, and overreaction in asset
+  markets, Journal of Finance 54(6), 2143-2184.
 - Karathanasopoulos A., Dunis C., Khalil S. (2016), Modelling, forecasting and trading with a new sliding window
   approach: the crack spread example, Quantitative Finance 16(12), 1875-1886.
 - Krauss C. (2017), Statistical arbitrage pairs trading strategies: review and outlook, Journal of Economic Surveys
@@ -355,9 +427,13 @@ pytest
   of Risk and Financial Management 3(1), 63-96.
 - Pesaran M. H., Timmermann A. (1992), A simple nonparametric test of predictive performance, Journal of Business
   and Economic Statistics 10(4), 461-465.
+- Población J., Serna G. (2016), Is the refining margin stationary?, International Review of Economics and Finance
+  44, 169-186.
+- Sepp A., TrendFollowingSystems (GitHub), source of the roll-adjusted futures returns.
 - Simon D. P. (1999), The soybean crush spread: empirical evidence and trading strategies, Journal of Futures
   Markets 19(3), 271-289.
+- U.S. Energy Information Administration, daily NYMEX futures and spot prices.
+- Valcarcel V. J., Vivian A. J., Wohar M. E. (2017), Predictability and underreaction in industry-level returns:
+  evidence from commodity markets, Journal of Commodity Markets 6, 1-15.
 - Wang Y., Wu C. (2012), What can we learn from the history of gasoline crack spreads? Long memory, structural
   breaks and modeling implications, Economic Modelling 29(2), 349-360.
-- Sepp A., TrendFollowingSystems (GitHub), source of the roll-adjusted futures returns.
-- U.S. Energy Information Administration, daily NYMEX futures and spot prices.
